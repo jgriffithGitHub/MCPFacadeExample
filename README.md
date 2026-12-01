@@ -1,8 +1,14 @@
-# AttioExample
+#  MCP Facade Example
 
-A two-pane app for learning MCP Apps. The left pane runs an agent that updates
-Attio from a CSV. The right pane is an MCP App that shows every call the agent
-makes and holds errors until you acknowledge them.
+An observability layer between an agentic app you don't own and MCP servers that offer more tools than the agent needs. The left pane runs an agent that updates a CRM (in this example it's Attio) from a CSV. The right pane is an MCP App that shows every call the agent makes and holds errors until you acknowledge them.
+
+# Why this exists
+
+A 142-row CRM import through an MCP app cost 53 million tokens and still got records wrong. The original app was written using LangChain, but to diagnose the problems, it was rewritten without it. That rewrite without LangChain disconnected it from LangSmith and removed every trace of what the agent actually did. This is the observability layer built to see it: every call the agent makes, the arguments it sent, the error the server returned, and every call held until you acknowledge it.
+
+The surprising costs are not in the happy path. A server cannot push to your view, so the view polls and has to notice entries that changed status. A held call needs a longer client timeout or it dies for reasons you didn't write. visibility: ["app"] is a label, and your host is what enforces it.
+
+A free guide on the lessons learned, with the plan-then-execute numbers from that run is available at: https://tracing-the-silent-failure.eden.so/tracing-the-silent-failure
 
 ```
 Browser (host page, :8080)                     Node processes
@@ -48,11 +54,10 @@ exercises the hold-and-acknowledge path.
 The first `npm start` opens your browser to log in to Attio. Tokens are saved
 in `.oauth/attio.json`; delete that folder to log in again.
 
-## What's yours to write (search for `TODO(Jeff)`)
+## What's yours to change (search for `TODO(Jeff)`)
 
-As delivered, the app runs end to end but the agent doesn't call the model
-yet, and the facade forwards calls without recording them. The plumbing around
-those gaps is done and tested.
+In the first version, the app ran end to end but the agent didn't call the model, and the facade forwarded calls without recording them. The plumbing around
+those gaps is now done and tested, but you may want to change it.
 
 | File | What | Shapes explained in the file |
 |---|---|---|
